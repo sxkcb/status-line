@@ -11,12 +11,12 @@ $raw = [Console]::In.ReadToEnd()
 $data = $raw | ConvertFrom-Json
 
 $model      = if ($data.model.display_name) { $data.model.display_name } else { "Copilot" }
-$ctx_pct    = if ($data.context_window.used_percentage) { [int]$data.context_window.used_percentage } else { 0 }
+$ctx_pct    = if ($null -ne $data.context_window.used_percentage) { [int]$data.context_window.used_percentage } else { 0 }
 $total_cost = $data.cost.total_cost_usd
 $worktree   = if ($data.worktree.name) { $data.worktree.name } else { "main" }
 $cwd        = if ($data.worktree.original_cwd) { $data.worktree.original_cwd } elseif ($data.cwd) { $data.cwd } else { $PWD.Path }
 $sess_name  = if ($data.session_name) { $data.session_name } elseif ($data.session_id) { $data.session_id.Substring(0, [Math]::Min(8, $data.session_id.Length)) } else { "" }
-$rl_5h_pct  = if ($data.rate_limits.five_hour.used_percentage) { [int]$data.rate_limits.five_hour.used_percentage } else { 0 }
+$rl_5h_pct  = if ($null -ne $data.rate_limits.five_hour.used_percentage) { [int]$data.rate_limits.five_hour.used_percentage } else { 0 }
 $rl_5h_rst  = $data.rate_limits.five_hour.resets_at
 $vim_mode   = $data.vim.mode
 
@@ -32,7 +32,6 @@ function Bar([int]$pct, [int]$w = 10) {
 
 # ── Context window ────────────────────────────────────────────────────────────
 $ctx_color = if ($ctx_pct -ge 90) { $R } elseif ($ctx_pct -ge 70) { $Y } else { $G }
-$ctx_bar   = Bar $ctx_pct
 
 # ── Cost ─────────────────────────────────────────────────────────────────────
 $cost_str = if ($total_cost) { "`$" + ("{0:F4}" -f [double]$total_cost) } else { "`$0.0000" }
@@ -67,24 +66,25 @@ $dir_display = Split-Path $cwd -Leaf
 
 try {
     Push-Location $cwd -ErrorAction Stop
-    $null = git rev-parse --git-dir 2>$null
-    if ($LASTEXITCODE -eq 0) {
-        $branch = git branch --show-current 2>$null
-        if (-not $branch) { $branch = git rev-parse --abbrev-ref HEAD 2>$null }
+    try {
+        $null = git rev-parse --git-dir 2>$null
+        if ($LASTEXITCODE -eq 0) {
+            $branch = git branch --show-current 2>$null
+            if (-not $branch) { $branch = git rev-parse --abbrev-ref HEAD 2>$null }
 
-        $staged   = (git diff --cached --numstat 2>$null | Measure-Object -Line).Lines
-        $modified = (git diff --numstat 2>$null | Measure-Object -Line).Lines
-        $untracked = (git ls-files --others --exclude-standard 2>$null | Measure-Object -Line).Lines
+            $staged   = (git diff --cached --numstat --no-optional-locks 2>$null | Measure-Object -Line).Lines
+            $modified = (git diff --numstat --no-optional-locks 2>$null | Measure-Object -Line).Lines
+            $untracked = (git ls-files --others --exclude-standard 2>$null | Measure-Object -Line).Lines
 
-        $git_str = $branch
-        if ($staged   -gt 0) { $git_str += " ${G}+${staged}${X}" }
-        if ($modified -gt 0) { $git_str += " ${Y}~${modified}${X}" }
-        if ($untracked -gt 0) { $git_str += " ${R}?${untracked}${X}" }
+            $git_str = $branch
+            if ($staged   -gt 0) { $git_str += " ${G}+${staged}${X}" }
+            if ($modified -gt 0) { $git_str += " ${Y}~${modified}${X}" }
+            if ($untracked -gt 0) { $git_str += " ${R}?${untracked}${X}" }
 
-        $repo_root   = git rev-parse --show-toplevel 2>$null
-        if ($repo_root) { $dir_display = Split-Path $repo_root -Leaf }
-    }
-    Pop-Location
+            $repo_root   = git rev-parse --show-toplevel 2>$null
+            if ($repo_root) { $dir_display = Split-Path $repo_root -Leaf }
+        }
+    } finally { Pop-Location }
 } catch { }
 
 # ── Session label ─────────────────────────────────────────────────────────────

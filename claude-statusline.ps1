@@ -79,24 +79,25 @@ $dir_display = Split-Path $cwd -Leaf
 
 try {
     Push-Location $cwd -ErrorAction Stop
-    $null = git rev-parse --git-dir 2>$null
-    if ($LASTEXITCODE -eq 0) {
-        $branch = git branch --show-current 2>$null
-        if (-not $branch) { $branch = git rev-parse --abbrev-ref HEAD 2>$null }
+    try {
+        $null = git rev-parse --git-dir 2>$null
+        if ($LASTEXITCODE -eq 0) {
+            $branch = git branch --show-current 2>$null
+            if (-not $branch) { $branch = git rev-parse --abbrev-ref HEAD 2>$null }
 
-        $staged    = (git diff --cached --numstat --no-optional-locks 2>$null | Measure-Object -Line).Lines
-        $modified  = (git diff --numstat --no-optional-locks 2>$null | Measure-Object -Line).Lines
-        $untracked = (git ls-files --others --exclude-standard 2>$null | Measure-Object -Line).Lines
+            $staged    = (git diff --cached --numstat --no-optional-locks 2>$null | Measure-Object -Line).Lines
+            $modified  = (git diff --numstat --no-optional-locks 2>$null | Measure-Object -Line).Lines
+            $untracked = (git ls-files --others --exclude-standard 2>$null | Measure-Object -Line).Lines
 
-        $git_str = $branch
-        if ($staged    -gt 0) { $git_str += " ${G}+${staged}${X}" }
-        if ($modified  -gt 0) { $git_str += " ${Y}~${modified}${X}" }
-        if ($untracked -gt 0) { $git_str += " ${R}?${untracked}${X}" }
+            $git_str = $branch
+            if ($staged    -gt 0) { $git_str += " ${G}+${staged}${X}" }
+            if ($modified  -gt 0) { $git_str += " ${Y}~${modified}${X}" }
+            if ($untracked -gt 0) { $git_str += " ${R}?${untracked}${X}" }
 
-        $repo_root = git rev-parse --show-toplevel 2>$null
-        if ($repo_root) { $dir_display = Split-Path $repo_root -Leaf }
-    }
-    Pop-Location
+            $repo_root = git rev-parse --show-toplevel 2>$null
+            if ($repo_root) { $dir_display = Split-Path $repo_root -Leaf }
+        }
+    } finally { Pop-Location }
 } catch { }
 
 # ── Session label ─────────────────────────────────────────────────────────────
