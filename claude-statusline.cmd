@@ -1,2 +1,2 @@
 @echo off
-pwsh -NoProfile -NonInteractive -File "C:\Sanjesh\Code\status-line\claude-statusline.ps1"
+pwsh -NoProfile -NonInteractive -File "%~dp0claude-statusline.ps1"

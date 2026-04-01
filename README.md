@@ -23,17 +23,22 @@ A custom status bar for AI CLI tools that displays live session information belo
 
 ## Files
 
-| File | Tool | Description |
-|---|---|---|
-| `claude-statusline.ps1` | Claude Code | Status line script for Claude Code |
-| `claude-statusline.cmd` | Claude Code | Launcher for `claude-statusline.ps1` via `pwsh` |
-| `statusline.ps1` | GitHub Copilot CLI | Status line script for GitHub Copilot CLI |
-| `statusline.cmd` | GitHub Copilot CLI | Launcher for `statusline.ps1` via `pwsh` |
+| File | Platform | Tool | Description |
+|---|---|---|---|
+| `claude-statusline.ps1` | All | Claude Code | Status line script for Claude Code |
+| `claude-statusline.cmd` | Windows | Claude Code | Launcher for `claude-statusline.ps1` |
+| `claude-statusline.sh` | Mac / Linux | Claude Code | Launcher for `claude-statusline.ps1` |
+| `statusline.ps1` | All | GitHub Copilot CLI | Status line script for GitHub Copilot CLI |
+| `statusline.cmd` | Windows | GitHub Copilot CLI | Launcher for `statusline.ps1` |
+| `statusline.sh` | Mac / Linux | GitHub Copilot CLI | Launcher for `statusline.ps1` |
 
 ## Requirements
 
 - PowerShell 7+ (`pwsh`)
-- Windows Terminal or any terminal with UTF-8 and emoji support
+  - Windows: included or install from [aka.ms/powershell](https://aka.ms/powershell)
+  - Mac: `brew install --cask powershell`
+  - Linux: see [PowerShell install docs](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-linux)
+- A terminal with UTF-8 and emoji support
 
 ---
 
@@ -43,33 +48,63 @@ A custom status bar for AI CLI tools that displays live session information belo
 
 Copy the `status-line` folder somewhere permanent, e.g.:
 
+**Windows**
 ```
-C:\Sanjesh\Code\status-line\
+C:\Users\you\status-line\
 ├── claude-statusline.ps1
 ├── claude-statusline.cmd
+├── claude-statusline.sh
 ├── statusline.ps1
 ├── statusline.cmd
+├── statusline.sh
 └── README.md
 ```
 
-### 2. Configure Claude Code
+**Mac / Linux**
+```
+~/status-line/
+├── claude-statusline.ps1
+├── claude-statusline.sh
+├── statusline.ps1
+├── statusline.sh
+└── README.md
+```
 
-Edit `~/.claude/settings.json` and add the `statusLine` block:
+### 2. Make the shell scripts executable (Mac / Linux only)
 
+```bash
+chmod +x ~/status-line/claude-statusline.sh
+chmod +x ~/status-line/statusline.sh
+```
+
+### 3. Configure Claude Code
+
+Edit `~/.claude/settings.json` and add the `statusLine` block.
+
+**Windows**
 ```json
 {
   "statusLine": {
     "type": "command",
-    "command": "pwsh -NoProfile -NonInteractive -File C:/Sanjesh/Code/status-line/claude-statusline.ps1"
+    "command": "pwsh -NoProfile -NonInteractive -File C:/Users/you/status-line/claude-statusline.ps1"
+  }
+}
+```
+> Use forward slashes in the path — Claude Code runs commands via bash on Windows, and backslashes cause the command to fail silently.
+
+**Mac / Linux**
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "/Users/you/status-line/claude-statusline.sh"
   }
 }
 ```
 
-> **Important:** Use forward slashes in the path — Claude Code runs commands via bash on Windows, and backslashes in paths cause the command to fail silently.
-
 > Update the path to match wherever you placed the folder.
 
-### 3. Restart Claude Code
+### 4. Restart Claude Code
 
 Fully exit and relaunch. The status bar will appear below the input box.
 
@@ -83,13 +118,24 @@ Same folder as above.
 
 ### 2. Configure Copilot CLI
 
-Edit `~/.copilot/config.json` and add the `statusLine` block:
+Edit `~/.copilot/config.json` and add the `statusLine` block.
 
+**Windows**
 ```json
 {
   "statusLine": {
     "type": "command",
-    "command": "C:\\Sanjesh\\Code\\status-line\\statusline.cmd"
+    "command": "C:\\Users\\you\\status-line\\statusline.cmd"
+  }
+}
+```
+
+**Mac / Linux**
+```json
+{
+  "statusLine": {
+    "type": "command",
+    "command": "/Users/you/status-line/statusline.sh"
   }
 }
 ```
@@ -134,7 +180,7 @@ $ctx_color = if ($ctx_pct -ge 90) { $R } elseif ($ctx_pct -ge 70) { $Y } else { 
 
 | Problem | Fix |
 |---|---|
-| Icons show as `??` | Ensure your terminal uses UTF-8 (`chcp 65001`) and a font with emoji support (e.g. Cascadia Code, Segoe UI Emoji) |
+| Icons show as `??` | Ensure your terminal uses UTF-8 (Windows: `chcp 65001`) and a font with emoji support (e.g. Cascadia Code, Segoe UI Emoji) |
 | Status bar not visible (Claude Code) | Ensure the path in `settings.json` uses forward slashes; restart Claude Code |
 | Status bar not visible (Copilot CLI) | Confirm experimental mode is on (`/experimental`) and restart the CLI |
 | Config error on load | Make sure `"type": "command"` is present in the `statusLine` block |
