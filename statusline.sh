@@ -1,2 +1,2 @@
 #!/usr/bin/env bash
-pwsh -NoProfile -File "$(dirname "$0")/statusline.ps1"
+pwsh -NoProfile -NonInteractive -File "$(dirname "$0")/statusline.ps1"

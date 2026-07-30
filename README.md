@@ -13,7 +13,7 @@ A custom status bar for AI CLI tools that displays live session information belo
 |---|---|
 | 🤖 Model | Active AI model name |
 | 🧠 Context bar | Context window usage with colour-coded progress bar (green → yellow → red) |
-| 💰 Cost | Cumulative session cost in USD |
+| 💰 Cost / 🎫 AI Credit | Claude shows the client-reported session cost, or a `~` token-based estimate when the provider reports zero. Copilot shows live session AI Credits from `ai_used`. |
 | ⏱️ Rate limit | 5-hour and 7-day rate limit usage and reset time (only shown when data is available) |
 | Vim mode | `[N]` / `[I]` / `[V]` indicator when vim mode is active |
 | 📁 Directory | Root repository (or working directory) name |
